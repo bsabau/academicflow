@@ -1,0 +1,33 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Environment / secrets
+.env
+
+# OS
+.DS_Store
+
+# Claude Code tooling + agent guidance
+.claude/
+CLAUDE.md
+
+# Tool caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Stray root-level copy of the decision log; the canonical copy lives
+# under docs/ only. Block the duplicate so an accidental drag can't drift.
+/decisions/
+
+# Documentation — excluded from the submission (no-docs rule).
+# Covers concepts, decision log, testing guides, thesis, audits, schema.
+docs/

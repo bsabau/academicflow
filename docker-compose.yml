@@ -1,0 +1,92 @@
+x-app-env: &app-env
+  DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-academicflow}:${POSTGRES_PASSWORD:-academicflow}@postgres:5432/${POSTGRES_DB:-academicflow}
+
+  GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+  GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.1-flash-lite}
+  GEMINI_EMBEDDING_MODEL: ${GEMINI_EMBEDDING_MODEL:-gemini-embedding-2-preview}
+  GEMINI_TRACE_FULL: ${GEMINI_TRACE_FULL:-}
+
+  DAGSTER_HOST: ${DAGSTER_HOST_FROM_CONTAINER:-dagster}
+  DAGSTER_PORT: ${DAGSTER_PORT_FROM_CONTAINER:-3000}
+
+  PDF_STORAGE_DIR: /var/pdf_storage
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+
+x-app-base: &app-base
+  build: .
+  image: academicflow:dev
+  environment: *app-env
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: academicflow-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-academicflow}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-academicflow}
+      POSTGRES_DB: ${POSTGRES_DB:-academicflow}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-academicflow} -d ${POSTGRES_DB:-academicflow}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  migrate:
+    build: .
+    image: academicflow:dev
+    container_name: academicflow-migrate
+    environment: *app-env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: ["uv", "run", "alembic", "upgrade", "head"]
+    restart: "no"
+
+  dagster:
+    <<: *app-base
+    container_name: academicflow-dagster
+    environment:
+      <<: *app-env
+      DAGSTER_HOME: /var/dagster/home
+    volumes:
+      - dagster_home:/var/dagster/home
+      - pdf_storage:/var/pdf_storage
+      - ./dagster_home/dagster.yaml:/var/dagster/home/dagster.yaml:ro
+    ports:
+      - "${DAGSTER_PORT:-3000}:3000"
+    command: ["uv", "run", "dagster", "dev", "-m", "academicflow.pipeline", "-h", "0.0.0.0", "-p", "3000"]
+    restart: unless-stopped
+
+  streamlit:
+    <<: *app-base
+    container_name: academicflow-streamlit
+    ports:
+      - "${STREAMLIT_PORT:-8501}:8501"
+    command:
+      - "uv"
+      - "run"
+      - "streamlit"
+      - "run"
+      - "src/academicflow/dashboard/Home.py"
+      - "--server.address=0.0.0.0"
+      - "--server.port=8501"
+      - "--server.headless=true"
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  dagster_home:
+  pdf_storage:
+

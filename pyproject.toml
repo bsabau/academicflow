@@ -1,0 +1,62 @@
+[project]
+name = "academicflow"
+version = "1.0.0"
+description = "A local research assistant"
+readme = "README.md"
+authors = [
+    { name = "Bogdan Sabau", email = "bogdan.sabau@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "alembic>=1.18.4",
+    "arxiv>=3.0.0",
+    "dagster>=1.13.4",
+    "dagster-webserver>=1.13.4",
+    "fpdf2>=2.8.7",
+    "google-genai>=2.2.0",
+    "httpx>=0.28.1",
+    "pgvector>=0.4.2",
+    "psycopg2-binary>=2.9.12",
+    "pydantic>=2.13.4",
+    "pymupdf>=1.27.2.3",
+    "python-docx>=1.2.0",
+    "python-dotenv>=1.2.2",
+    "sqlalchemy>=2.0.49",
+    "streamlit>=1.57.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = [
+    "mypy>=2.1.0",
+    "pandas-stubs>=3.0.3.260530",
+    "pytest>=9.0.3",
+    "ruff>=0.15.16",
+]
+
+[tool.pytest.ini_options]
+markers = [
+    "integration: tests that hit real external services (ArXiv, Gemini, Postgres).",
+]
+addopts = "-m 'not integration'"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 88
+extend-exclude = [".claude"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "UP", "B", "SIM"]
+
+[tool.mypy]
+python_version = "3.12"
+files = ["src/academicflow"]
+warn_unused_ignores = true
+warn_redundant_casts = true
+
+[[tool.mypy.overrides]]
+module = ["arxiv", "pgvector.*"]
+ignore_missing_imports = true

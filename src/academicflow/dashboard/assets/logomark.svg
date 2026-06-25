@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 60" width="240" height="60" role="img" aria-label="AcademicFlow logomark">
+  <rect x="0" y="10" width="40" height="40" rx="6" fill="#3b82f6"/>
+  <text x="20" y="39" text-anchor="middle"
+        font-family="Georgia, 'Times New Roman', serif"
+        font-size="22" font-weight="700" fill="#ffffff">&#xC6;</text>
+  <text x="52" y="32"
+        font-family="Georgia, 'Times New Roman', serif"
+        font-size="18" font-weight="600" fill="#0f172a">AcademicFlow</text>
+  <text x="52" y="48"
+        font-family="Georgia, 'Times New Roman', serif"
+        font-size="11" font-style="italic" fill="#64748b">Local research assistant</text>
+</svg>

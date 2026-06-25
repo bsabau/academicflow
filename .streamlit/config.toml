@@ -1,0 +1,15 @@
+# AcademicFlow Streamlit theme — clean white background with a light-blue
+# primary accent and serif typography.
+[theme]
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f1f5f9"
+textColor = "#0f172a"
+primaryColor = "#3b82f6"
+font = "serif"
+
+[server]
+runOnSave = true
+fileWatcherType = "auto"
+
+[browser]
+gatherUsageStats = false

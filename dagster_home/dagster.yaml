@@ -1,0 +1,32 @@
+# Dagster instance config — mounted into /var/dagster/home/dagster.yaml
+# inside the container so the rest of $DAGSTER_HOME (run history, event log)
+# stays on the named volume.
+#
+# Cap concurrent runs of the daily ingestion job at 3. With the per-topic
+# fan-out, a researcher with N topics fires N runs at 09:00; without
+# throttling that pegs the box on PDF downloads and Gemini calls (the
+# rate-limit recovery only kicks in once we've already hit 429). The
+# `dagster/job_name` tag is set automatically by Dagster on every run.
+
+run_coordinator:
+  module: dagster.core.run_coordinator
+  class: QueuedRunCoordinator
+  config:
+    # Generous global ceiling so the per-job limit below is what actually
+    # gates the daily fan-out.
+    max_concurrent_runs: 25
+    tag_concurrency_limits:
+      - key: dagster/job_name
+        value: daily_pipeline_job
+        limit: 3
+      # Serialise runs per topic. Every launch path (daily schedule,
+      # manual trigger, topic-created auto-trigger, backfill)
+      # stamps a `topic` tag; this rule keeps the in-flight count for
+      # any single topic at 1 across BOTH daily_pipeline_job and
+      # backfill_topic_job. Prevents the TOCTOU race in
+      # `filter_processed` that crashed the loser run on the
+      # papers.arxiv_id UNIQUE constraint.
+      - key: topic
+        value:
+          applyLimitPerUniqueValue: true
+        limit: 1

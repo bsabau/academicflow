@@ -29,5 +29,7 @@ CLAUDE.md
 /decisions/
 
 # Documentation — excluded from the submission (no-docs rule).
-# Covers concepts, decision log, testing guides, thesis, audits, schema.
-docs/
+# Covers concepts, decision log, testing guides, audits, schema.
+# The thesis PDF is the one exception: it is linked from the README.
+docs/*
+!docs/thesis.pdf

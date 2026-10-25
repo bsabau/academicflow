@@ -1,16 +1,16 @@
 # AcademicFlow
 
-Asistent de cercetare local bazat pe LLM
+Agentic literature-review pipeline: ingests academic papers, extracts findings with an LLM (Google Gemini) and detects contradictions across studies using RAG over a pgvector store. Orchestrated with Dagster, with a Streamlit dashboard for results.
 
-## Cerințe preliminare:
+## Prerequisites
 
-— setează `GEMINI_API_KEY` în `.env` folosind o cheie generată Google Gemini API  
+- Set `GEMINI_API_KEY` in `.env` using a key generated from the Google Gemini API
 - Python 3.12 + `uv` (never `pip`)
-- Docker (pentru Postgres + pgvector — `docker compose up -d postgres`)
+- Docker (for Postgres + pgvector: `docker compose up -d postgres`)
 
-## Lansare aplicație
+## Running the application
 
-O singură comandă, totul e executat într-un container Docker
+One command, everything runs in Docker containers:
 
 ```bash
 docker compose up -d                 # Postgres + migrate + Dagster + Streamlit
@@ -19,19 +19,19 @@ docker compose up -d                 # Postgres + migrate + Dagster + Streamlit
 | Service | URL | Purpose |
 |---|---|---|
 | `postgres` | `localhost:5432` | Postgres + pgvector |
-| `migrate` | — (one-shot) | execută `alembic upgrade head` o singură dată |
-| `dagster` | [localhost:3000](http://localhost:3000) | orchestrator rulare zilnică 09:00 |
-| `streamlit` | [localhost:8501](http://localhost:8501) | tablou de comandă |
+| `migrate` | n/a (one-shot) | runs `alembic upgrade head` once |
+| `dagster` | [localhost:3000](http://localhost:3000) | orchestrator, scheduled daily at 09:00 |
+| `streamlit` | [localhost:8501](http://localhost:8501) | dashboard |
 
-Pentru oprirea execuției:
+To stop:
 
 ```bash
 docker compose down
-# sau ștergere totală
+# or remove everything, including volumes
 docker compose down -v
 ```
 
-### Executare manuală (mai mult pentru development local)
+### Manual run (mainly for local development)
 
 ```bash
 docker compose up -d postgres
